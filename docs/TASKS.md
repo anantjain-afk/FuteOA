@@ -4,15 +4,15 @@ Each checkbox refers to acceptance criteria in the [PRD](PRD.md). The [architect
 
 - [x] **P0-01, P0-02, P0-08** — Create the schema, configure Alpha and Beta, seed the four accounts and enforce session, role and organisation checks on the server.
 - [x] **P0-03** — Save the three exact TXT fixtures, seed Beta V1 and demonstrate both Alpha uploads with originals and version metadata intact.
-- [ ] **P0-04, P0-07** — The PDF specifies OpenAI. The candidate selected Gemini. Live Gemini comparison, evidence checks, invalid TXT handling and retry are verified locally. Original provider criterion awaits assessor acceptance.
+- [x] **P0-04, P0-07** — Live Gemini comparison, evidence checks, invalid TXT handling and retry are verified locally. The PDF specifies OpenAI. The assessor accepted Gemini when the candidate asked.
 - [x] **P0-05, P0-06** — Approve one proposal and reject another with comments. Verify decision history, the approved feed and department alerts.
 - [x] **P0-09** — Automate a cross-organisation denial and a workflow or AI-parsing check. Run both and record their commands.
 - [ ] **P0-10** — Deploy with persistent storage and a restricted server-side key. Exercise live AI and the approval flow at the cloud URL. Share accounts securely.
 - [ ] **P0-11** — Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
 
-## Plan for the remaining functional gaps
+## Functional gaps closed
 
-Each step is one commit with its own tests. The assessor accepted Gemini in place of OpenAI.
+All six steps are complete, one commit each. Fifteen automated tests pass. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
 
 | Step | Gap | Approach | Done when |
 |---|---|---|---|
@@ -23,14 +23,14 @@ Each step is one commit with its own tests. The assessor accepted Gemini in plac
 | 5 | Logins, AI calls and request bodies are unlimited | Lock an account after repeated failures, cap AI calls per organisation, stop reading oversized bodies, record token use | Each limit has a passing test |
 | 6 | Pending and decided changes share one list, and retry needs the pair reselected | Separate pending-review section and history, Approve and Reject buttons, one-click retry | Checked in a browser as each role |
 
-## Verified local run
+## Verified local run (before the steps above)
 
 - Built with `npm run build` and served with `npm start` at http://127.0.0.1:3100. Passwords for the local accounts are generated in the ignored, owner-only `.local/accounts.env`.
 - Alpha Designer used the browser file picker to upload `samples/alpha-v1.txt` and `samples/alpha-v2.txt`. After an initial provider failure, a retry on the saved versions using `gemini-2.5-flash` returned HTTP 200 with `{"source":"Gemini","count":3}`.
 - The live proposals were limestone → terracotta, 1,200 sqm → 1,350 sqm and 15 March 2027 → 22 March 2027. The unchanged apartment mix was omitted.
 - Alpha Reviewer approved the facade change with “Confirmed terracotta in Cedar Heights V2.” The response was `{"changeId":1,"status":"approved","alertedDepartments":["Marketing"]}`. Alpha Marketing saw **Entrance facade · Update brochure imagery and materials list to reflect terracotta facade.**
 - `npm test` passed three tests. They cover direct cross-organisation denial, wrong-role denial, uploads, invalid input, approval/rejection, duplicate decisions, the rendered feed, and a simulated provider timeout followed by retry. Offline comparison output is labelled **Test fixture**. The browser run above used live Gemini.
-- Both configured API keys were absent from the public build assets. Groq was unused. Cloud deployment, measured live cost and the assessment's exact OpenAI requirement remain open.
+- Both configured API keys were absent from the public build assets. Groq was unused. Cloud deployment remains open.
 
 ## Baseline before implementation
 
