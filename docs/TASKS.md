@@ -8,11 +8,11 @@ Each checkbox refers to acceptance criteria in the [PRD](PRD.md). The [architect
 - [x] **P0-05, P0-06** — Approve one proposal and reject another with comments. Verify decision history, the approved feed and department alerts.
 - [x] **P0-09** — Automate a cross-organisation denial and a workflow or AI-parsing check. Run both and record their commands.
 - [x] **P0-10** — Deploy with persistent storage and a restricted server-side key. Exercise live AI and the approval flow at the cloud URL. Share accounts securely.
-- [ ] **P0-11** — Repository, README, schema, tests and screenshots are ready. Actual hours, account sharing and rehearsal remain. Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
+- [ ] **P0-11** — Repository, README, schema, tests and screenshots are ready. Actual hours are recorded. Account sharing and rehearsal remain. Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
 
 ## Functional gaps closed
 
-All six steps are complete, one commit each. Sixteen automated tests pass, both in-process and on a PostgreSQL 18 server. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
+All six steps are complete, one commit each. Twenty automated tests pass, both in-process and on a PostgreSQL 18 server. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
 
 | Step | Gap | Approach | Done when |
 |---|---|---|---|

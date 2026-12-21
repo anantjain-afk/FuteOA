@@ -86,6 +86,12 @@ One Cedar Heights comparison uses about 262 input and 365 output tokens. The dem
 
 **AI assistance:** the application, tests and documents were written with OpenAI Codex and Claude Code, directed by the candidate. **Third-party code:** Next.js, React, node-postgres (`pg`) and PGlite.
 
+## Time spent and incomplete features
+
+Actual time spent: about 1.5 to 2 hours, with AI assistance.
+
+Every core workflow requirement in the brief is built. Not included: PDF upload (the brief accepts TXT or PDF), approving fields that were added or removed between versions, and user administration.
+
 ## Known limitations
 
 - Uploads are UTF-8 TXT files up to 64 KiB. PDFs are not supported.
