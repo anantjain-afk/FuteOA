@@ -26,7 +26,7 @@ async function handle(request,{params}) {
     const {path} = await params;
     const jar = await cookies();
     const token = jar.get(cookie)?.value;
-    const user = session(token);
+    const user = await session(token);
     const [resource,id,action] = path;
     if (request.method === 'POST') {
       if (!sameOrigin(request)) throw new DeskError(403,'Request denied.');
@@ -34,15 +34,15 @@ async function handle(request,{params}) {
       const data = await readForm(request);
       const value = k=>String(data.get(k) ?? '');
       if (resource === 'login') {
-        const next = signIn(value('account'),value('password'));
-        jar.set(cookie,next,{httpOnly:true,sameSite:'strict',secure:request.nextUrl.protocol==='https:',path:'/',maxAge:28800});
+        const next = await signIn(value('account'),value('password'));
+        jar.set(cookie,next,{httpOnly:true,sameSite:'strict',secure:(request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol).startsWith('https'),path:'/',maxAge:28800});
         return Response.json({message:'Signed in.'});
       }
       if (!user) throw new DeskError(401,'Sign in to continue.');
       if (resource === 'logout') {
-        signOut(token); jar.delete(cookie); return Response.json({message:'Signed out.'});
+        await signOut(token); jar.delete(cookie); return Response.json({message:'Signed out.'});
       }
-      if (resource === 'changes' && action === 'decision') return Response.json(decideChange(user,id,value('decision'),value('comment')));
+      if (resource === 'changes' && action === 'decision') return Response.json(await decideChange(user,id,value('decision'),value('comment')));
       if (resource === 'projects') {
         requireProject(user,id);
         if (action === 'compare') return Response.json(await compareVersions(user,Number(value('previous')),Number(value('revised'))));
@@ -54,12 +54,12 @@ async function handle(request,{params}) {
           let content;
           try { content = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()); } catch {}
           if (!content?.trim() || content.includes('\0')) throw new DeskError(422,'Choose a non-empty UTF-8 TXT file.');
-          return Response.json(addVersion(user,content),{status:201});
+          return Response.json(await addVersion(user,content),{status:201});
         }
       }
     } else if (resource === 'projects' && path.length === 2) {
       if (!user) throw new DeskError(401,'Sign in to continue.');
-      requireProject(user,id); return Response.json(projectView(user));
+      requireProject(user,id); return Response.json(await projectView(user));
     }
     throw new DeskError(404,'Unavailable.');
   } catch (error) {

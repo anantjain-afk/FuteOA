@@ -7,22 +7,25 @@ import {parseEnv} from 'node:util';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'node:net';
+import {isolatedDatabase} from './database.mjs';
 
 // Starts an isolated server in fixture mode with its own data directory.
 export async function startDesk(t,env={}) {
   const dir = mkdtempSync(join(tmpdir(),'desk-test-'));
+  const cleanup = [];
+  const database = await isolatedDatabase(fn=>cleanup.push(fn));
   const probe = createServer();
   probe.listen(0,'127.0.0.1');
   await once(probe,'listening');
   const port = probe.address().port;
   await new Promise(resolve=>probe.close(resolve));
   const server = spawn(process.execPath,['scripts/start.mjs','--fixture'],{
-    env:{...process.env,DESK_DIR:dir,PORT:String(port),...env},stdio:['ignore','ignore','inherit']
+    env:{...process.env,DESK_DIR:dir,PORT:String(port),TEST_DATABASE_URL:database,...env},stdio:['ignore','ignore','inherit']
   });
   const exited = once(server,'exit');
-  t.after(async()=>{server.kill(); await exited; rmSync(dir,{recursive:true,force:true});});
+  t.after(async()=>{server.kill(); await exited; rmSync(dir,{recursive:true,force:true}); for (const fn of cleanup) await fn();});
   const base = 'http://127.0.0.1:' + port;
-  for (let tries=0; tries<100; tries++) {
+  for (let tries=0; tries<200; tries++) {
     if (server.exitCode !== null) throw new Error('Server exited before startup.');
     if (await fetch(base).then(r=>r.ok).catch(()=>false)) break;
     await delay(100);

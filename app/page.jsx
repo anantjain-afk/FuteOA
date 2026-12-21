@@ -5,14 +5,14 @@ import DeskForm from './form';
 
 export const dynamic = 'force-dynamic';
 export default async function Desk() {
-  const user = session((await cookies()).get('desk_session')?.value);
+  const user = await session((await cookies()).get('desk_session')?.value);
   const provider = process.env.DESK_PROVIDER === 'fixture' ? 'Test fixture · offline' : 'Gemini';
   if (!user) return <section className="login"><p className="meta">Project workspace</p><h1>Sign in</h1>
     <DeskForm endpoint="/api/login" label="Open workspace"><label>Account<input name="account" required autoComplete="username" autoCapitalize="none" placeholder="alpha-designer"/></label>
     <label>Password<input name="password" type="password" required autoComplete="current-password"/></label></DeskForm>
     <p className="meta">Comparison provider · {provider}</p></section>;
 
-  const {name,versions,pending,current,changes} = projectView(user);
+  const {name,versions,pending,current,changes} = await projectView(user);
   const project = '/api/projects/' + user.project;
   const {name:client,minCommentLength} = organisations[user.project];
   const waiting = changes.filter(c=>!c.status), decided = changes.filter(c=>c.status);
