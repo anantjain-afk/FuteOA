@@ -11,3 +11,5 @@ button{background:#126051;color:white;border:0;cursor:pointer}button:disabled{op
 article,details{border-top:1px solid #d5deda;padding:1rem 0}summary{cursor:pointer}.delta{font:1.45rem Georgia,serif}
 .evidence{align-items:stretch}.evidence p{padding:.7rem 1rem;background:#f1f5f2;flex:1;margin:0}q{font-size:.94rem}
 [role=status]{font-size:.9rem}p{overflow-wrap:anywhere}
+dl{margin:0}dl div{display:flex;gap:1rem;justify-content:space-between;border-top:1px solid #d5deda;padding:.6rem 0}dd{margin:0;font-weight:600;text-align:right}
+.notice{padding:.6rem .9rem;background:#fdf3dc;border-left:3px solid #b27a12}
