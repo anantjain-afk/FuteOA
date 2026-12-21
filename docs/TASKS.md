@@ -10,6 +10,19 @@ Each checkbox refers to acceptance criteria in the [PRD](PRD.md). The [architect
 - [ ] **P0-10** — Deploy with persistent storage and a restricted server-side key. Exercise live AI and the approval flow at the cloud URL. Share accounts securely.
 - [ ] **P0-11** — Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
 
+## Plan for the remaining functional gaps
+
+Each step is one commit with its own tests. The assessor accepted Gemini in place of OpenAI.
+
+| Step | Gap | Approach | Done when |
+|---|---|---|---|
+| 1 | Next.js 16.2.10 has published critical advisories | Upgrade within major version 16 | Build and tests pass and `npm audit` is clean |
+| 2 | Organisations have only a project name and accounts are hardcoded | One validated `config/organisations.json` holding name, project, accent colour, comment rule, AI limit and accounts | A third organisation works in a test through configuration alone |
+| 3 | No view of current values, and an old proposal can be approved after a newer one | Derive the current value per field from approvals and refuse superseded approvals inside the decision transaction | Approving V2 after V3 returns 409 and creates no alert |
+| 4 | Every impact has the same label | Return Inferred or Uncertain per change, with a server rule that marks tentative wording Uncertain | A "TBC" value is labelled Uncertain even if the model says otherwise |
+| 5 | Logins, AI calls and request bodies are unlimited | Lock an account after repeated failures, cap AI calls per organisation, stop reading oversized bodies, record token use | Each limit has a passing test |
+| 6 | Pending and decided changes share one list, and retry needs the pair reselected | Separate pending-review section and history, Approve and Reject buttons, one-click retry | Checked in a browser as each role |
+
 ## Verified local run
 
 - Built with `npm run build` and served with `npm start` at http://127.0.0.1:3100. Passwords for the local accounts are generated in the ignored, owner-only `.local/accounts.env`.
