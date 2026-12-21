@@ -14,3 +14,5 @@ article,details{border-top:1px solid #d5deda;padding:1rem 0}summary{cursor:point
 dl{margin:0}dl div{display:flex;gap:1rem;justify-content:space-between;border-top:1px solid #d5deda;padding:.6rem 0}dd{margin:0;font-weight:600;text-align:right}
 .notice{padding:.6rem .9rem;background:#fdf3dc;border-left:3px solid #b27a12}
 .uncertain{color:#8a4b00;background:#fdf3dc;padding:.1rem .4rem;border-radius:4px}
+.quiet{background:white;color:#8b2c22;border:1px solid #8b2c22}.error{color:#8b2c22}.notice form{margin:.6rem 0 0}
+.status{font-weight:650;text-transform:capitalize}.approved{color:#126051}.rejected{color:#8b2c22}.pending{color:#8a4b00}
