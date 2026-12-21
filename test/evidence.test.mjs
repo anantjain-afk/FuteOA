@@ -8,7 +8,8 @@ test('An invented or altered change is refused',()=>{
   for (const invented of [
     proposal('Swimming pool','25 m','50 m'),
     proposal('Entrance facade','limestone','marble'),
-    proposal('Entrance facade','limestone','terracotta',{department:'Finance'}),
+    proposal('Entrance facade','limestone','terracotta',{departments:['Marketing','Finance']}),
+    proposal('Entrance facade','limestone','terracotta',{departments:[]}),
     proposal('Entrance facade','limestone','terracotta',{certainty:'Certain'})
   ]) assert.throws(()=>validateChanges([invented],v1,v2),{status:422});
 });

@@ -12,7 +12,7 @@ export default async function Desk() {
     <label>Password<input name="password" type="password" required autoComplete="current-password"/></label></DeskForm>
     <p className="meta">Comparison provider · {provider}</p></section>;
 
-  const {name,versions,pending,current,changes} = await projectView(user);
+  const {name,versions,pending,missed,current,changes} = await projectView(user);
   const project = '/api/projects/' + user.project;
   const {name:client,minCommentLength} = organisations[user.project];
   const waiting = changes.filter(c=>!c.status), decided = changes.filter(c=>c.status);
@@ -31,6 +31,8 @@ export default async function Desk() {
     <section><h2>Current approved values</h2>{current.length?<><dl>{current.map(c=><div key={c.change}><dt>{c.field}</dt><dd>{c.value} <span className="meta">from V{c.version}</span></dd></div>)}</dl>
       <p className="meta">Fields not listed have no approved change since Version 1.</p></>:<p>No approved changes yet. Version 1 remains the baseline.</p>}</section>
     {!department && <section><h2>Pending review ({waiting.length})</h2>
+      {missed.map(m=><p className="notice" key={m.previous+'-'+m.revised+'-'+m.field}><strong>Not reported by AI · V{m.previous} → V{m.revised}</strong><br/>
+        {m.field}: {m.oldValue === null ? 'added as ' + m.newValue : m.newValue === null ? 'removed, was ' + m.oldValue : m.oldValue + ' → ' + m.newValue}. Check both briefs. This difference is not published.</p>)}
       {waiting.length ? waiting.map(c=><Change key={c.id} c={c}>{user.role==='Reviewer' && <DeskForm endpoint={'/api/changes/'+c.id+'/decision'}
         actions={[...(c.superseded?[]:[{name:'decision',value:'approve',label:'Approve'}]),{name:'decision',value:'reject',label:'Reject',quiet:true}]}>
         <label>Reviewer comment<input name="comment" minLength={minCommentLength} maxLength={500} required/></label></DeskForm>}</Change>)
@@ -41,7 +43,7 @@ export default async function Desk() {
 function Change({c,children}) {
   return <article><p className="meta"><span className={'status '+(c.status ?? 'pending')}>{c.status ?? 'pending review'}</span>{c.isCurrent?' · current value':''} · {c.source} · V{c.previous} → V{c.revised}</p><h3>{c.field}</h3>
     <p className="delta">{c.oldValue} → {c.newValue}</p><div className="evidence"><p>Previous brief<br/><q>{c.oldEvidence}</q></p><p>Revised brief<br/><q>{c.newEvidence}</q></p></div>
-    <p><strong className={c.certainty==='Uncertain'?'uncertain':undefined}>{c.certainty} impact · {c.department}</strong><br/>{c.action}</p>
+    <p><strong className={c.certainty==='Uncertain'?'uncertain':undefined}>{c.certainty} impact · {c.departments.join(' and ')}</strong><br/>{c.action}</p>
     {c.certainty==='Uncertain' && <p className="meta">Check with Design before acting on this change.</p>}
     {c.superseded && <p className="notice">Superseded. V{c.superseded.version} already set this to {c.superseded.value}, so this change can only be rejected.</p>}
     {!c.status && !c.superseded && c.currentValue && c.currentValue!==c.oldValue && <p className="notice">The current approved value is {c.currentValue}, not {c.oldValue}.</p>}

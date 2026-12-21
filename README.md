@@ -17,7 +17,7 @@ flowchart LR
   S --> P[(PostgreSQL<br/>db/schema.sql)]
 ```
 
-Every query filters by the organisation in the signed-in user's session. A change is saved only if its quoted evidence appears word for word in both briefs, and nothing is published until a reviewer approves it. [ARCHITECTURE.md](docs/ARCHITECTURE.md) follows one approval through the code.
+Every query filters by the organisation in the signed-in user's session. A change is saved only if its quoted evidence appears word for word in both briefs, and nothing is published until a reviewer approves it. A separate check without AI warns staff about labelled values that differ but were not reported. [ARCHITECTURE.md](docs/ARCHITECTURE.md) follows one approval through the code.
 
 | Table | Holds |
 |---|---|
@@ -60,7 +60,7 @@ Set these on the server or in an ignored `.env` file.
 
 ## Tests
 
-`npm test` needs a build first and makes no external calls. It covers cross-organisation and wrong-role denial, the full workflow, AI timeout and retry, invented changes, superseded and simultaneous approvals, limits and onboarding a third organisation. To run the same tests on a PostgreSQL server:
+`npm test` needs a build first and makes no external calls. It covers cross-organisation and wrong-role denial, the full workflow, AI timeout and retry, invented and missed changes, alerts to several departments, superseded and simultaneous approvals, limits and onboarding a third organisation. To run the same tests on a PostgreSQL server:
 
 ```sh
 TEST_DATABASE_URL=postgresql://user@localhost:5432/postgres npm test
@@ -82,15 +82,16 @@ The app runs on a free Render web service with a free Neon PostgreSQL database, 
 
 Gemini compares the two briefs and returns structured changes. The assessment names OpenAI. The assessor accepted Gemini when the candidate asked.
 
-One Cedar Heights comparison used 206 input and 326 output tokens. The demo uses Gemini's free tier. At the paid price in December 2026 ($0.30 per million input and $2.50 per million output tokens), that is about $0.0009, or roughly $0.90 per 1,000 comparisons. Longer briefs cost more. Each organisation has a rolling 24-hour call limit, and `ai_calls` records tokens, duration and outcome for every call.
+One Cedar Heights comparison uses about 262 input and 365 output tokens. The demo uses Gemini's free tier. At the paid price in December 2026 ($0.30 per million input and $2.50 per million output tokens), that is about $0.001, or roughly $1 per 1,000 comparisons. Longer briefs cost more. Each organisation has a rolling 24-hour call limit, and `ai_calls` records tokens, duration and outcome for every call.
 
 **AI assistance:** the application, tests and documents were written with OpenAI Codex and Claude Code, directed by the candidate. **Third-party code:** Next.js, React, node-postgres (`pg`) and PGlite.
 
 ## Known limitations
 
 - Uploads are UTF-8 TXT files up to 64 KiB. PDFs are not supported.
-- Each organisation has one project, and each change alerts one department.
-- The AI can miss a change. Evidence checks catch invented changes, not omitted ones.
+- Each organisation has one project.
+- The AI decides which departments a change affects, and its choice can vary between runs. The reviewer sees it before approving but cannot edit it.
+- The missed-change warning reads `Label: value.` text. Differences in free-form text can still go unnoticed. Added and removed fields appear only as warnings and cannot be approved.
 - Fields are matched by name, ignoring capitalisation. A field the model renames counts as a separate field.
 - Accounts live in configuration. There is no password reset, single sign-on or user administration.
 - Ten failed logins lock an account for five minutes, so someone who knows an account name can lock it.

@@ -32,8 +32,9 @@ The reviewer sees “Approved.” Alpha Marketing sees the facade change and an 
 
 ## AI and application responsibilities
 
-- **Gemini** compares the two selected texts and proposes structured changes. Each proposal carries old and new values, excerpts from both versions, an affected department, a suggested action and an Inferred or Uncertain label. The server marks tentative wording such as TBC Uncertain. For example, the facade material is explicit in the brief. Updating the brochure is an inference.
+- **Gemini** compares the two selected texts and proposes structured changes. Each proposal carries old and new values, excerpts from both versions, the affected departments, a suggested action and an Inferred or Uncertain label. The server marks tentative wording such as TBC Uncertain. For example, the facade material is explicit in the brief. Updating the brochure is an inference.
 - **Application code** scopes both version reads to the authenticated organisation and project. `lib/compare.mjs` calls Gemini server-side, validates the response fields and department, and checks each excerpt against its source version before saving proposals as pending. A reviewer judges whether the evidence supports the claimed change.
+- **Missed changes** are found by `lib/missed.mjs` without AI. It compares labelled values in both briefs and warns the Designer and Reviewer about any difference the model left out, including added or removed fields.
 - **Persistence** uses one configured project per organisation. Accounts, roles, branding and limits come from `config/organisations.json`, which `lib/config.mjs` validates at startup. [The schema](../db/schema.sql) stores sessions, immutable project versions and comparisons linked to both versions. Changes link to their comparison. Decisions record reviewer, comment and time. Alerts reference the approved change and recipient department. The `ai_calls` table records usage for limits and cost. Credentials come from server environment variables.
 
 ## How errors reach the user
