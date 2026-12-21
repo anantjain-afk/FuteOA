@@ -38,5 +38,5 @@ export async function startDesk(t,env={}) {
     assert.equal(result.status,200);
     return result.headers.get('set-cookie').split(';')[0];
   }
-  return {post,login,get:(path,cookie)=>fetch(base+path,{headers:{cookie}})};
+  return {base,post,login,get:(path,cookie)=>fetch(base+path,{headers:{cookie}})};
 }

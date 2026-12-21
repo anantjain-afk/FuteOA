@@ -4,6 +4,23 @@ import {session, signIn, signOut, requireRole, requireProject, addVersion, decid
 import {compareVersions} from '../../../lib/compare.mjs';
 
 const cookie = 'desk_session';
+const maxBody = 100000;
+// Count bytes while reading, because Content-Length can be absent or wrong.
+async function readForm(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request.body ?? []) {
+    size += chunk.length;
+    if (size > maxBody) throw new DeskError(413,'Use a TXT file under 64 KiB.');
+    chunks.push(chunk);
+  }
+  try { return await new Response(Buffer.concat(chunks),{headers:{'Content-Type':request.headers.get('content-type') ?? ''}}).formData(); }
+  catch { throw new DeskError(400,'Send the request as form data.'); }
+}
+function sameOrigin(request) {
+  const origin = request.headers.get('origin');
+  return !origin || (URL.canParse(origin) && new URL(origin).host === request.headers.get('host'));
+}
 async function handle(request,{params}) {
   try {
     const {path} = await params;
@@ -12,10 +29,9 @@ async function handle(request,{params}) {
     const user = session(token);
     const [resource,id,action] = path;
     if (request.method === 'POST') {
-      const origin = request.headers.get('origin');
-      if (origin && new URL(origin).host !== request.headers.get('host')) throw new DeskError(403,'Request denied.');
-      if (Number(request.headers.get('content-length')) > 100000) throw new DeskError(413,'Use a TXT file under 64 KiB.');
-      const data = await request.formData();
+      if (!sameOrigin(request)) throw new DeskError(403,'Request denied.');
+      if (Number(request.headers.get('content-length')) > maxBody) throw new DeskError(413,'Use a TXT file under 64 KiB.');
+      const data = await readForm(request);
       const value = k=>String(data.get(k) ?? '');
       if (resource === 'login') {
         const next = signIn(value('account'),value('password'));
@@ -48,6 +64,7 @@ async function handle(request,{params}) {
     throw new DeskError(404,'Unavailable.');
   } catch (error) {
     const expected = error instanceof DeskError;
+    if (!expected) console.error('Unexpected request failure',error);
     return Response.json({error:expected ? error.message : 'Request incomplete. Refresh and retry.'},{status:expected ? error.status : 500});
   }
 }

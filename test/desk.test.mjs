@@ -47,3 +47,17 @@ test('Cedar Heights uploads → fixture comparison → review → Marketing aler
   console.log(JSON.stringify(summary));
   console.log(JSON.stringify(approved));
 });
+test('Oversized, malformed and cross-site requests get clear refusals',async t=>{
+  const {base,login} = await startDesk(t);
+  const cookie = await login('alpha-designer');
+  const url = base+'/api/projects/alpha/versions';
+  // A stream has no Content-Length, so only counting the bytes can stop it.
+  const body = new ReadableStream({pull(c){c.enqueue(new Uint8Array(20000));}});
+  const oversized = await fetch(url,{method:'POST',body,duplex:'half',headers:{cookie,'content-type':'multipart/form-data; boundary=x'}})
+    .then(r=>r.status,()=>'connection closed');
+  assert.ok([413,'connection closed'].includes(oversized),String(oversized));
+  assert.equal((await fetch(url,{method:'POST',body:'not a form',headers:{cookie}})).status,400);
+  for (const origin of ['null','https://example.com'])
+    assert.equal((await fetch(url,{method:'POST',body:new FormData(),headers:{cookie,origin}})).status,403);
+  assert.equal((await fetch(base+'/api/projects/alpha',{headers:{cookie}})).status,200);
+});
