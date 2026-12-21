@@ -1,0 +1,14 @@
+{
+  "name": "project-change-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.13"},
+  "scripts": {
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack",
+    "start": "node scripts/start.mjs",
+    "demo": "node scripts/start.mjs --fixture",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {"next": "16.2.10", "react": "19.2.7", "react-dom": "19.2.7"}
+}
