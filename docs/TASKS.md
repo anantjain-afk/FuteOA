@@ -12,7 +12,7 @@ Each checkbox refers to acceptance criteria in the [PRD](PRD.md). The [architect
 
 ## Functional gaps closed
 
-All six steps are complete, one commit each. Twenty automated tests pass, both in-process and on a PostgreSQL 18 server. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
+All six steps are complete, one commit each. Twenty-two automated tests pass, both in-process and on a PostgreSQL 18 server. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
 
 | Step | Gap | Approach | Done when |
 |---|---|---|---|

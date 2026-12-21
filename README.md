@@ -76,6 +76,8 @@ Add an entry to `config/organisations.json` with its name, project, accent colou
 
 The app runs on a free Render web service with a free Neon PostgreSQL database, both in Singapore. [render.yaml](render.yaml) lists the settings. Secrets are entered in Render. The schema is applied at startup, and pushes to `main` redeploy.
 
+`GET /ping` confirms the app is awake without touching the database, so use it for scheduled checks. `GET /health` also checks the database and returns 503 if it is unreachable.
+
 `npm run reset -- alpha --yes` permanently clears Alpha's saved work in the database named by `DATABASE_URL`, so the demo can start again.
 
 ## AI use and cost
