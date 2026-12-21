@@ -1,6 +1,6 @@
 # Project Change Desk architecture
 
-Next.js serves React screens and Node.js server routes. The local demo uses a persistent SQLite database. The live comparison provider is Gemini, which the assessor accepted. The [approved PRD](PRD.md) retains the assessment's original OpenAI requirement. See the [run instructions](../README.md) for the PostgreSQL migration outline.
+Next.js serves React screens and Node.js server routes. Data is stored in PostgreSQL, hosted on Neon for the live demo and run inside the app through PGlite for local use. The live comparison provider is Gemini, which the assessor accepted. The [approved PRD](PRD.md) retains the assessment's original OpenAI requirement. See the [README](../README.md) for setup and deployment.
 
 ## One request from input to result
 
@@ -10,7 +10,7 @@ Alpha Designer has uploaded both Cedar Heights briefs. Their comparison is compl
 |---|---|---|
 | 1 | `app/page.jsx` | Display the pending evidence and send the decision below using the signed-in reviewer's session. |
 | 2 | `app/api/[...path]/route.js`, `lib/store.mjs` | Resolve the user, organisation and role from the session. Require Reviewer, validate the decision and comment, then call the database operation. |
-| 3 | `decideChange` in `lib/store.mjs` | In one transaction, locate the change within the reviewer's organisation, require it to be pending, refuse an approval superseded by the same or a later version, append decision history and insert one alert per affected department on approval. Commit before returning success. Rejection records history and creates no alert. |
+| 3 | `decideChange` in `lib/store.mjs` | In one transaction that holds the organisation's lock, locate the change within the reviewer's organisation, require it to be pending, refuse an approval superseded by the same or a later version, append decision history and insert one alert per affected department on approval. Commit before returning success. Rejection records history and creates no alert. |
 | 4 | `app/form.jsx`, `app/page.jsx` | Show the saved decision to the reviewer. On Marketing's next feed load, read approved changes for Alpha and alerts for Alpha Marketing. |
 
 **Example request** from the Alpha Reviewer session, with illustrative IDs
@@ -34,7 +34,7 @@ The reviewer sees “Approved.” Alpha Marketing sees the facade change and an 
 
 - **Gemini** compares the two selected texts and proposes structured changes. Each proposal carries old and new values, excerpts from both versions, an affected department, a suggested action and an Inferred or Uncertain label. The server marks tentative wording such as TBC Uncertain. For example, the facade material is explicit in the brief. Updating the brochure is an inference.
 - **Application code** scopes both version reads to the authenticated organisation and project. `lib/compare.mjs` calls Gemini server-side, validates the response fields and department, and checks each excerpt against its source version before saving proposals as pending. A reviewer judges whether the evidence supports the claimed change.
-- **Persistence** uses one configured project per organisation. Accounts, roles, branding and limits come from `config/organisations.json`, which `lib/config.mjs` validates at startup. SQLite stores sessions, immutable project versions and comparisons linked to both versions. Changes link to their comparison. Decisions record reviewer, comment and time. Alerts reference the approved change and recipient department. The `ai_calls` table records usage for limits and cost. Credentials come from server environment variables.
+- **Persistence** uses one configured project per organisation. Accounts, roles, branding and limits come from `config/organisations.json`, which `lib/config.mjs` validates at startup. [The schema](../db/schema.sql) stores sessions, immutable project versions and comparisons linked to both versions. Changes link to their comparison. Decisions record reviewer, comment and time. Alerts reference the approved change and recipient department. The `ai_calls` table records usage for limits and cost. Credentials come from server environment variables.
 
 ## How errors reach the user
 

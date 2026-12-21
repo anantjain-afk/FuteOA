@@ -7,12 +7,12 @@ Each checkbox refers to acceptance criteria in the [PRD](PRD.md). The [architect
 - [x] **P0-04, P0-07** — Live Gemini comparison, evidence checks, invalid TXT handling and retry are verified locally. The PDF specifies OpenAI. The assessor accepted Gemini when the candidate asked.
 - [x] **P0-05, P0-06** — Approve one proposal and reject another with comments. Verify decision history, the approved feed and department alerts.
 - [x] **P0-09** — Automate a cross-organisation denial and a workflow or AI-parsing check. Run both and record their commands.
-- [ ] **P0-10** — Deploy with persistent storage and a restricted server-side key. Exercise live AI and the approval flow at the cloud URL. Share accounts securely.
-- [ ] **P0-11** — Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
+- [x] **P0-10** — Deploy with persistent storage and a restricted server-side key. Exercise live AI and the approval flow at the cloud URL. Share accounts securely.
+- [ ] **P0-11** — Repository, README, schema, tests and screenshots are ready. Actual hours, account sharing and rehearsal remain. Prepare the repository, README, schema, test commands and backup demo evidence. Document deployment, assistance, third-party code, costs, hours and gaps. Rehearse the 30-minute review and submit within the agreed window.
 
 ## Functional gaps closed
 
-All six steps are complete, one commit each. Fifteen automated tests pass. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
+All six steps are complete, one commit each. Sixteen automated tests pass, both in-process and on a PostgreSQL 18 server. A browser run with live Gemini covered a failed comparison, retry, approval, rejection and the Marketing alert. See [screenshots](screenshots/).
 
 | Step | Gap | Approach | Done when |
 |---|---|---|---|
@@ -22,6 +22,19 @@ All six steps are complete, one commit each. Fifteen automated tests pass. A bro
 | 4 | Every impact has the same label | Return Inferred or Uncertain per change, with a server rule that marks tentative wording Uncertain | A "TBC" value is labelled Uncertain even if the model says otherwise |
 | 5 | Logins, AI calls and request bodies are unlimited | Lock an account after repeated failures, cap AI calls per organisation, stop reading oversized bodies, record token use | Each limit has a passing test |
 | 6 | Pending and decided changes share one list, and retry needs the pair reselected | Separate pending-review section and history, Approve and Reject buttons, one-click retry | Checked in a browser as each role |
+
+## Verified live run (21 December 2026)
+
+Run at https://fute-project-change-desk.onrender.com with Render, Neon and live Gemini.
+
+| Check | Observed |
+|---|---|
+| Alpha V1 → V2 comparison | Three correct changes in 5.9 seconds, served by `gemini-3.5-flash-lite` |
+| Beta Reviewer reads or approves an Alpha change by API | 404 for both |
+| Designer or Marketing approves by API | 403 for both |
+| Approval, then server restart | Marketing still sees the alert and **terracotta** as current |
+| Session cookie | Secure, HttpOnly, SameSite Strict |
+| Public JavaScript | No Gemini key or database address |
 
 ## Verified local run (before the steps above)
 

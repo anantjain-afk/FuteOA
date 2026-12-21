@@ -1,6 +1,34 @@
 # Project Change Desk
 
-Run from this directory with Node 22.13+ and npm. The local build uses Next.js, Node and SQLite.
+Design uploads a revised property brief, AI proposes the changes, a reviewer approves or rejects each one, and Marketing and Sales see the approved impact. Two fictional organisations, Alpha and Beta, share one codebase with separate data.
+
+**Live demo:** https://fute-project-change-desk.onrender.com (free hosting, so the first visit after 15 idle minutes takes about a minute). Account passwords are shared separately.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser<br/>React] -->|session cookie| N[Next.js on Node<br/>page and API routes]
+  C[config/organisations.json<br/>names, colours, limits, accounts] --> N
+  N -->|session, role and organisation checks| S[lib/store.mjs]
+  N --> A[lib/compare.mjs<br/>checks AI evidence]
+  A -->|server-side key| G[Gemini API]
+  A --> S
+  S --> P[(PostgreSQL<br/>db/schema.sql)]
+```
+
+Every query filters by the organisation in the signed-in user's session. A change is saved only if its quoted evidence appears word for word in both briefs, and nothing is published until a reviewer approves it. [ARCHITECTURE.md](docs/ARCHITECTURE.md) follows one approval through the code.
+
+| Table | Holds |
+|---|---|
+| `versions` | Original brief text, version number, uploader, time |
+| `comparisons`, `changes` | A version pair and its proposed changes |
+| `decisions`, `alerts` | Decision with comment, reviewer and time, and the department alert |
+| `sessions`, `failed_logins`, `ai_calls` | Sign-in state, lockouts, AI usage |
+
+## Run it
+
+You need Node 22 or later. No database or API key is needed for the offline demo.
 
 ```sh
 npm ci
@@ -9,32 +37,61 @@ npm test
 npm run demo
 ```
 
-Open http://127.0.0.1:3100. The launcher generates a unique password for each demo account in the owner-only file `.local/accounts.env`. Open it locally to sign in. Passwords and session cookies are excluded from application logs.
+Open http://127.0.0.1:3100. Passwords are generated in `.local/accounts.env`, which Git ignores.
 
-1. Sign in as `alpha-designer`. Save `samples/alpha-v1.txt` and then `samples/alpha-v2.txt`. Compare V1 to V2. Fixture mode labels all three proposals **Test fixture**.
-2. Sign out and sign in as `alpha-reviewer`. Under **Pending review**, enter the comment “Confirmed terracotta in Cedar Heights V2.” and select **Approve** for the entrance facade. Reject another proposal to see the difference in the feed.
-3. Sign in as `alpha-marketing`. The approved feed shows **limestone → terracotta**. The Marketing alert suggests updating the project brochure.
+1. Sign in as `alpha-designer`. Save `samples/alpha-v1.txt`, then `samples/alpha-v2.txt`, and select **Compare versions**.
+2. Sign in as `alpha-reviewer`. Approve **Entrance facade** with a comment and reject another change.
+3. Sign in as `alpha-marketing`. The alert and the approved change **limestone → terracotta** appear.
 
-## Live provider
+`npm run demo` uses fixed results labelled **Test fixture**. `npm start` uses Gemini. Both keep data in `.local` unless `npm start` finds `DATABASE_URL`.
 
-Run `npm start` for Gemini mode. Supply `GEMINI_API_KEY` through the server environment or an ignored `.env` file. Set `GEMINI_MODEL` to a structured-output model available to your key (default `gemini-2.5-flash`). Restart after changing credentials. Fixture and live runs use separate SQLite files. Upload the sample pair in each mode. A missing key or failed request leaves the comparison pending for retry.
+### Environment variables
 
-The assessment specifies OpenAI. The assessor accepted Gemini when the candidate asked. A live local run with Gemini 2.5 Flash produced three validated proposals in 4.7 seconds, using 206 input tokens and 326 output tokens including thinking. The fixture makes zero API calls. Cloud deployment remains unverified.
+Set these on the server or in an ignored `.env` file.
 
-## Organisations and limits
+| Name | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Required for live comparison |
+| `GEMINI_MODEL` | Optional, default `gemini-3.5-flash-lite` |
+| `DATABASE_URL` | PostgreSQL connection. Without it, PostgreSQL runs inside the app through PGlite |
+| `ALPHA_DESIGNER_PASSWORD` and one per account | Account passwords. The launcher generates any that are missing |
+| `HOST`, `PORT` | Default `127.0.0.1` and `3100` |
+| `DESK_CONFIG`, `DESK_DIR` | Other organisation file or local data folder |
 
-`config/organisations.json` holds every client's name, project, accent colour, minimum comment length, AI limit and accounts. To onboard a client, add an entry and restart. The launcher adds a password for each new account to `.local/accounts.env`. Invalid settings stop the server at startup. `DESK_CONFIG` selects another file. `test/onboarding.test.mjs` onboards a third organisation this way.
+## Tests
 
-- **AI calls:** `dailyComparisonLimit` caps calls per organisation over a rolling 24 hours, including failed calls. The `ai_calls` table records outcome, duration and tokens. The same details are logged without document content.
-- **Logins:** ten failed attempts lock an account for five minutes. Someone who knows an account name can trigger this lock.
-- **Uploads:** UTF-8 TXT files up to 64 KiB.
+`npm test` needs a build first and makes no external calls. It covers cross-organisation and wrong-role denial, the full workflow, AI timeout and retry, invented changes, superseded and simultaneous approvals, limits and onboarding a third organisation. To run the same tests on a PostgreSQL server:
 
-## Current values
+```sh
+TEST_DATABASE_URL=postgresql://user@localhost:5432/postgres npm test
+```
 
-The approved change from the latest version sets each field's current value. Once a value is approved, a proposal for the same field from the same or an older version can only be rejected. Fields are matched by name, ignoring capitalisation, so a field the model renames counts as a separate field.
+Each test uses a temporary schema and removes it.
 
-## Storage and checks
+## Add an organisation
 
-`lib/store.mjs` defines the schema. Project IDs double as organisation partitions in this two-project slice. Sessions expire after eight hours. Approval, history and alert insertion share one transaction. To migrate to PostgreSQL, introduce organisation and project tables before hosting multiple projects per organisation, port the SQLite queries and migration, then repeat the isolation and workflow tests against PostgreSQL.
+Add an entry to `config/organisations.json` with its name, project, accent colour, minimum comment length, daily AI limit and accounts, then restart. Locally the launcher creates the passwords. On a host, set one password variable per account. Invalid settings stop the server from starting.
 
-The server binds to loopback. `PORT` overrides 3100 and `DESK_DIR` selects a separate local data directory. Keep it private and outside version control. Tests launch isolated local servers and use temporary databases. They exercise the fixture workflow and a separately labelled simulated Gemini timeout. No external API calls are made during tests.
+## Deployment
+
+The app runs on a free Render web service with a free Neon PostgreSQL database, both in Singapore. [render.yaml](render.yaml) lists the settings. Secrets are entered in Render. The schema is applied at startup, and pushes to `main` redeploy.
+
+`npm run reset -- alpha --yes` permanently clears Alpha's saved work in the database named by `DATABASE_URL`, so the demo can start again.
+
+## AI use and cost
+
+Gemini compares the two briefs and returns structured changes. The assessment names OpenAI. The assessor accepted Gemini when the candidate asked.
+
+One Cedar Heights comparison used 206 input and 326 output tokens. The demo uses Gemini's free tier. At the paid price in December 2026 ($0.30 per million input and $2.50 per million output tokens), that is about $0.0009, or roughly $0.90 per 1,000 comparisons. Longer briefs cost more. Each organisation has a rolling 24-hour call limit, and `ai_calls` records tokens, duration and outcome for every call.
+
+**AI assistance:** the application, tests and documents were written with OpenAI Codex and Claude Code, directed by the candidate. **Third-party code:** Next.js, React, node-postgres (`pg`) and PGlite.
+
+## Known limitations
+
+- Uploads are UTF-8 TXT files up to 64 KiB. PDFs are not supported.
+- Each organisation has one project, and each change alerts one department.
+- The AI can miss a change. Evidence checks catch invented changes, not omitted ones.
+- Fields are matched by name, ignoring capitalisation. A field the model renames counts as a separate field.
+- Accounts live in configuration. There is no password reset, single sign-on or user administration.
+- Ten failed logins lock an account for five minutes, so someone who knows an account name can lock it.
+- Free hosting sleeps when idle and has no uptime guarantee. On Gemini's free tier, Google may use submitted content, so only synthetic briefs belong here.
