@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 
 // `actions` renders several submit buttons that send different values for one field, such as Approve and Reject.
-export default function DeskForm({endpoint,children,label,actions}) {
+export default function DeskForm({endpoint,children,label,actions,busyLabel='Working…'}) {
   const [busy,setBusy] = useState(false), [message,setMessage] = useState(''), [failed,setFailed] = useState(false);
   const router = useRouter();
   async function submit(event) {
@@ -25,7 +25,7 @@ export default function DeskForm({endpoint,children,label,actions}) {
     finally { setBusy(false); }
   }
   return <form onSubmit={submit}>{children}
-    {actions ? actions.map(a=><button key={a.value} name={a.name} value={a.value} className={a.quiet?'quiet':undefined} disabled={busy}>{busy?'Working…':a.label}</button>)
-      : <button disabled={busy}>{busy?'Working…':label}</button>}
+    {actions ? actions.map(a=><button key={a.value} name={a.name} value={a.value} className={a.quiet?'quiet':undefined} disabled={busy}>{busy?busyLabel:a.label}</button>)
+      : <button disabled={busy}>{busy?busyLabel:label}</button>}
     <span role="status" className={failed?'error':undefined}>{message}</span></form>;
 }
