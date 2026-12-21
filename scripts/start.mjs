@@ -1,17 +1,18 @@
-import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
+import {mkdirSync, appendFileSync, readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
-import {accounts} from '../lib/config.mjs';
+import {parseEnv} from 'node:util';
+import {accounts, passwordName} from '../lib/config.mjs';
 
 const fixture = process.argv.includes('--fixture');
 const dir = process.env.DESK_DIR || '.local';
 mkdirSync(dir, {recursive:true, mode:0o700});
 const credentials = join(dir, 'accounts.env');
-if (!existsSync(credentials)) {
-  const lines = Object.keys(accounts).map(id => id.replaceAll('-', '_').toUpperCase() + '_PASSWORD=' + randomBytes(18).toString('base64url'));
-  writeFileSync(credentials, lines.join('\n') + '\n', {mode:0o600, flag:'wx'});
-}
-process.loadEnvFile(credentials);
+// Accounts added to the configuration later still receive a password. Existing ones are untouched.
+const known = {...(existsSync(credentials) ? parseEnv(readFileSync(credentials,'utf8')) : {}), ...process.env};
+const missing = Object.keys(accounts).map(passwordName).filter(name => !known[name]);
+if (missing.length) appendFileSync(credentials, missing.map(name => name + '=' + randomBytes(18).toString('base64url') + '\n').join(''), {mode:0o600});
+if (existsSync(credentials)) process.loadEnvFile(credentials);
 process.env.DESK_DB = join(dir, fixture ? 'fixture.sqlite' : 'desk.sqlite');
 process.env.DESK_PROVIDER = fixture ? 'fixture' : 'gemini';
 process.env.NEXT_TELEMETRY_DISABLED = '1';

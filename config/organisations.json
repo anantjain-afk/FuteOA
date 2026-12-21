@@ -1,0 +1,26 @@
+{
+  "alpha": {
+    "name": "Alpha",
+    "project": "Cedar Heights",
+    "accent": "#193e40",
+    "minCommentLength": 1,
+    "dailyComparisonLimit": 50,
+    "accounts": {
+      "alpha-designer": "Designer",
+      "alpha-reviewer": "Reviewer",
+      "alpha-marketing": "Marketing",
+      "alpha-sales": "Sales"
+    }
+  },
+  "beta": {
+    "name": "Beta",
+    "project": "Maple Court",
+    "accent": "#6b2f1f",
+    "minCommentLength": 10,
+    "dailyComparisonLimit": 20,
+    "firstVersion": "samples/beta-v1.txt",
+    "accounts": {
+      "beta-reviewer": "Reviewer"
+    }
+  }
+}

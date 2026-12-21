@@ -1,5 +1,5 @@
 import {cookies} from 'next/headers';
-import {accounts} from '../lib/config.mjs';
+import {organisations} from '../lib/config.mjs';
 import {session,projectView} from '../lib/store.mjs';
 import DeskForm from './form';
 
@@ -8,14 +8,14 @@ export default async function Desk() {
   const user = session((await cookies()).get('desk_session')?.value);
   const provider = process.env.DESK_PROVIDER === 'fixture' ? 'Test fixture · offline' : 'Gemini';
   if (!user) return <section className="login"><p className="meta">Project workspace</p><h1>Sign in</h1>
-    <DeskForm endpoint="/api/login" label="Open workspace"><label>Account<select name="account">{Object.keys(accounts).map(id=><option key={id}>{id}</option>)}</select></label>
+    <DeskForm endpoint="/api/login" label="Open workspace"><label>Account<input name="account" required autoComplete="username" autoCapitalize="none" placeholder="alpha-designer"/></label>
     <label>Password<input name="password" type="password" required autoComplete="current-password"/></label></DeskForm>
     <p className="meta">Comparison provider · {provider}</p></section>;
 
   const {name,versions,pending,changes} = projectView(user);
   const project = '/api/projects/' + user.project;
   const department = ['Marketing','Sales'].includes(user.role);
-  return <><div className="top"><div><p className="meta">{user.project.toUpperCase()} / {user.role}</p><h1>{name}</h1></div>
+  return <><div className="top"><div><p className="meta">{organisations[user.project].name} / {user.role}</p><h1>{name}</h1></div>
     <DeskForm endpoint="/api/logout" label="Sign out"/></div><p className="provider">Comparison provider · {provider}</p>
     {!department && <section><h2>Brief versions</h2>{versions.map(v=><details key={v.number}><summary>Version {v.number} · {v.uploader} · {v.uploaded} UTC</summary><p>{v.content}</p></details>)}
       {user.role === 'Designer' && <DeskForm endpoint={project+'/versions'} label="Save version"><label>Revised project brief<input type="file" accept=".txt" name="file" required/></label></DeskForm>}
@@ -31,6 +31,6 @@ export default async function Desk() {
         <p><strong>Inferred impact · {c.department}</strong><br/>{c.action}</p>
         {c.status && <p>Decision by {c.reviewer} · {c.decided} UTC<br/>{c.comment}</p>}
         {!c.status && user.role==='Reviewer' && <DeskForm endpoint={'/api/changes/'+c.id+'/decision'} label="Save decision"><label>Decision<select name="decision"><option value="approve">Approve</option><option value="reject">Reject</option></select></label>
-          <label>Reviewer comment<input name="comment" maxLength={500} required/></label></DeskForm>}
+          <label>Reviewer comment<input name="comment" minLength={organisations[user.project].minCommentLength} maxLength={500} required/></label></DeskForm>}
       </article>)}</section></>;
 }

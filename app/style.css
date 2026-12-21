@@ -1,5 +1,5 @@
 :root{font:16px/1.55 system-ui,sans-serif;color:#203238;background:#f5f6f2}
-*{box-sizing:border-box}body{margin:0}header{background:#193e40;color:white;padding:1rem 5vw;font-weight:650}
+*{box-sizing:border-box}body{margin:0}header{background:var(--accent,#193e40);color:white;padding:1rem 5vw;font-weight:650}
 main{max-width:56rem;margin:auto;padding:2.5rem 1.2rem 5rem}
 h1,h2,h3{line-height:1.15;margin:.4rem 0 1rem}h1{font:500 clamp(2.3rem,6vw,3.5rem) Georgia,serif}
 section{margin:1rem 0;padding:1.5rem;background:white;border:1px solid #d5deda;border-radius:10px}
