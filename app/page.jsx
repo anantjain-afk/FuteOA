@@ -24,13 +24,14 @@ export default async function Desk() {
         {['previous','revised'].map((key,i)=><label key={key}>{i?'Revised':'Previous'}<select key={versions.length} name={key} defaultValue={versions[i?0:1].number}>{versions.map(v=><option key={v.number} value={v.number}>V{v.number}</option>)}</select></label>)}
       </DeskForm>}
     </section>}
-    {department && <section><h2>{user.role} alerts</h2>{changes.some(c=>c.alert)?changes.filter(c=>c.alert).map(c=><p key={c.id}><strong>{c.field}</strong> · {c.action}</p>):<p>No department alerts.</p>}</section>}
+    {department && <section><h2>{user.role} alerts</h2>{changes.some(c=>c.alert)?changes.filter(c=>c.alert).map(c=><p key={c.id}><strong>{c.field}</strong> · {c.action} <span className={c.certainty==='Uncertain'?'uncertain':'meta'}>({c.certainty.toLowerCase()} impact)</span></p>):<p>No department alerts.</p>}</section>}
     <section><h2>Current approved values</h2>{current.length?<><dl>{current.map(c=><div key={c.change}><dt>{c.field}</dt><dd>{c.value} <span className="meta">from V{c.version}</span></dd></div>)}</dl>
       <p className="meta">Fields not listed have no approved change since Version 1.</p></>:<p>No approved changes yet. Version 1 remains the baseline.</p>}</section>
     <section><h2>{department?'Approved changes':'Change review'}</h2>{!changes.length && <p>{department?'No approved changes yet.':'No proposed changes yet.'}</p>}
       {changes.map(c=><article key={c.id}><p className="meta">{c.status || 'pending review'}{c.isCurrent?' · current value':''} · {c.source} · V{c.previous} → V{c.revised}</p><h3>{c.field}</h3>
         <p className="delta">{c.oldValue} → {c.newValue}</p><div className="evidence"><p>Previous brief<br/><q>{c.oldEvidence}</q></p><p>Revised brief<br/><q>{c.newEvidence}</q></p></div>
-        <p><strong>Inferred impact · {c.department}</strong><br/>{c.action}</p>
+        <p><strong className={c.certainty==='Uncertain'?'uncertain':undefined}>{c.certainty} impact · {c.department}</strong><br/>{c.action}</p>
+        {c.certainty==='Uncertain' && <p className="meta">Check with Design before acting on this change.</p>}
         {c.superseded && <p className="notice">Superseded. V{c.superseded.version} already set this to {c.superseded.value}, so this change can only be rejected.</p>}
         {!c.status && !c.superseded && c.currentValue && c.currentValue!==c.oldValue && <p className="notice">The current approved value is {c.currentValue}, not {c.oldValue}.</p>}
         {c.status && <p>Decision by {c.reviewer} · {c.decided} UTC<br/>{c.comment}</p>}

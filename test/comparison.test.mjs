@@ -17,7 +17,7 @@ test('Simulated Gemini timeout keeps versions and pending comparison available f
   assert.equal(projectView(user).changes.length,0);
   const item = {field:'Entrance facade',oldValue:'limestone',newValue:'terracotta',
     oldEvidence:'Entrance facade: limestone.',newEvidence:'Entrance facade: terracotta.',
-    department:'Marketing',action:'Update the project brochure.'};
+    department:'Marketing',action:'Update the project brochure.',certainty:'Inferred'};
   transport.mock.mockImplementation(async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify([item])}]}}]}));
   await compareVersions(user,1,2);
   assert.equal(projectView(user).changes.length,1);
