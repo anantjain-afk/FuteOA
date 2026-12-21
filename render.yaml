@@ -1,0 +1,22 @@
+# Render configuration. Values marked `sync: false` are entered in Render and never stored in Git.
+services:
+  - type: web
+    name: fute-project-change-desk
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - {key: NODE_VERSION, value: "24"}
+      - {key: HOST, value: 0.0.0.0}
+      - {key: GEMINI_MODEL, value: gemini-3.5-flash-lite}
+      - {key: DATABASE_URL, sync: false}
+      - {key: GEMINI_API_KEY, sync: false}
+      - {key: ALPHA_DESIGNER_PASSWORD, sync: false}
+      - {key: ALPHA_REVIEWER_PASSWORD, sync: false}
+      - {key: ALPHA_MARKETING_PASSWORD, sync: false}
+      - {key: ALPHA_SALES_PASSWORD, sync: false}
+      - {key: BETA_REVIEWER_PASSWORD, sync: false}

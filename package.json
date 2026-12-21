@@ -10,7 +10,8 @@
     "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack",
     "start": "node scripts/start.mjs",
     "demo": "node scripts/start.mjs --fixture",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "reset": "node --env-file-if-exists=.env scripts/reset.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
